@@ -130,85 +130,20 @@
   <video id="video" playsinline muted style="display:none;"></video>
 
   <script type="module">
-    import { HandLandmarker, FilesetResolver } from "https://jsdelivr.net";
+    const CDN_BASE = 'https://' + 'cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+    const MODEL_URL = 'https://' + 'https://googleapis.com';
 
-    const STORAGE_KEY = 'standalone_coffee_catcher_hand_top5';
-    const stage = document.getElementById('stage');
-    const video = document.getElementById('video');
-    const canvas = document.getElementById('game');
-    const ctx = canvas.getContext('2d');
-
-    const scoreEl = document.getElementById('score');
-    const timeEl = document.getElementById('time');
-    const hudNameEl = document.getElementById('hudName');
-    const playerNameInput = document.getElementById('playerName');
-    const overlay = document.getElementById('overlay');
-    const ovTitle = document.getElementById('ovTitle');
-    const ovSub = document.getElementById('ovSub');
-    const highScoresEl = document.getElementById('highScores');
-    const sensorStatusEl = document.getElementById('sensorStatus');
-    const startBtn = document.getElementById('startBtn');
-
-    let handLandmarker = null;
-    let cameraReady = false;
-    let lastVideoTime = -1;
-    let cupX = canvas.width / 2;
-    let targetX = cupX;
-    let handPoint = null;
-    let items = [];
-    let score = 0;
-    let timeLeft = 45;
-    let running = false;
-    let lastSpawn = 0;
-    let timerId = null;
-    let currentPlayer = 'Tamu';
-
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playBeep(freq, type = 'sine', duration = 0.12) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    function getLocalScores() {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    }
-
-    function saveLocalScore(nama, skor) {
-      const list = getLocalScores();
-      list.push({ nama, skor });
-      list.sort((a, b) => b.skor - a.skor);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 5)));
-      renderLeaderboard();
-    }
-
-    function renderLeaderboard() {
-      const list = getLocalScores();
-      highScoresEl.innerHTML = list.length
-        ? list.map(item => `<li><strong>${item.nama}</strong> — ${item.skor} poin</li>`).join('')
-        : '<li>Belum ada skor tercatat</li>';
-    }
-
-    async function initHandSensor() {
+    const { HandLandmarker, FilesetResolver } = await import(CDN_BASE + '/vision_bundle.mjs');
+   async function initHandSensor() {
       if (handLandmarker) return;
       sensorStatusEl.textContent = 'Sensor Tangan: Memuat AI MediaPipe...';
-      const vision = await FilesetResolver.forVisionTasks(
-        "https://jsdelivr.net"
-      );
+      const vision = await FilesetResolver.forVisionTasks(CDN_BASE + '/wasm');
       handLandmarker = await HandLandmarker.createFromOptions(vision, {
         baseOptions: {
-          modelAssetPath: "https://googleapis.com",
-          delegate: "GPU"
+          modelAssetPath: MODEL_URL,
+          delegate: 'GPU'
         },
-        runningMode: "VIDEO",
+        runningMode: 'VIDEO',
         numHands: 1,
         minHandDetectionConfidence: 0.6,
         minTrackingConfidence: 0.6
