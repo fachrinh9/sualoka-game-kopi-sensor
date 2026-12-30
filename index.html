@@ -245,16 +245,15 @@ bgLogo.src = './sualoka.png';
       }
     }
 
-    function openOverlayForNextPlayer() {
-if (handPoint) {
-ctx.beginPath();
-ctx.arc(handPoint.x, handPoint.y, 18, 0, Math.PI * 2);
-ctx.fillStyle = 'rgba(244, 193, 122, 0.85)';
-ctx.fill();
-ctx.lineWidth = 4;
-ctx.strokeStyle = '#ffffff';
-ctx.stroke();
-}
+function openOverlayForNextPlayer() {
+      running = false;
+      facePoint = null;
+      clearInterval(timerId);
+      ovTitle.textContent = 'SIAP MAIN LAGI?';
+      ovSub.textContent = 'Ketik nama pemain berikutnya lalu tekan Mulai Main.';
+      overlay.style.display = 'flex';
+      renderLeaderboard();
+    }
 
 if (running) {
 cupX += (targetX - cupX) * 0.28;
