@@ -99,11 +99,11 @@
       </div>
     </div>
 
-    <div class="sensor-badge" id="sensorStatus">Sensor Tangan: Menunggu mulai...</div>
+   <div class="sensor-badge" id="sensorStatus">Sensor Wajah: Menunggu mulai...</div>
 
     <div id="overlay">
       <h1 id="ovTitle">COFFEE CATCHER</h1>
-      <p id="ovSub">Angkat 1 telapak tangan ke arah kamera untuk menggeser cangkir. Tangkap biji kopi emas (+10) dan hindari biji gosong (-5).</p>
+      <p id="ovSub">Gerakan kepala ke arah kiri atau kanan di depan kamera untuk menggeser cangkir. Tangkap biji kopi emas (+10) dan hindari biji gosong (-5).</p>
 
       <div class="name-box">
         <input id="playerName" type="text" maxlength="18" placeholder="Nama Pemain..." />
@@ -150,7 +150,7 @@ bgLogo.src = './sualoka.png';
     let lastVideoTime = -1;
     let cupX = canvas.width / 2;
     let targetX = cupX;
-    let handPoint = null;
+    let facePoint = null;
     let items = [];
     let score = 0;
     let timeLeft = 30;
@@ -175,7 +175,7 @@ bgLogo.src = './sualoka.png';
     }
     async function initFaceSensor() {
       if (faceLandmarker) return;
-      sensorStatusEl.textContent = 'Sensor Tangan: Memuat AI MediaPipe...';
+      sensorStatusEl.textContent = 'Sensor Wajah: Memuat AI MediaPipe...';
       const { FaceLandmarker, FilesetResolver } = await import(CDN_BASE + '/vision_bundle.mjs');
       const vision = await FilesetResolver.forVisionTasks(CDN_BASE + '/wasm');
       faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
@@ -314,10 +314,10 @@ function renderLeaderboard() {
       lastVideoTime = video.currentTime;
 
       const results = faceLandmarker.detectForVideo(video, now);
-      if (results.landmarks && results.landmarks.length > 0) {
-        const palm = results.landmarks[0][9];
-        const mirroredX = (1 - palm.x) * canvas.width;
-        const posY = palm.y * canvas.height;
+      if (results.facelandmarks && results.facelandmarks.length > 0) {
+        const palm = results.facelandmarks[0][1];
+        const mirroredX = (1 - nose.x) * canvas.width;
+        const posY = nose.y * canvas.height;
         targetX = mirroredX;
         facePoint = { x: mirroredX, y: posY };
         sensorStatusEl.textContent = 'Sensor Wajah: TERDETEKSI ✓';
