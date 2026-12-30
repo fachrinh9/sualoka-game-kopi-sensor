@@ -127,7 +127,7 @@
   <script type="module">
    const CDN_BASE = 'https://' + 'cdn.' + 'jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
     const MODEL_HOST = 'https://' + 'storage.' + 'googleapis.com';
-    const MODEL_PATH = '/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+    const MODEL_PATH = '/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
     const video = document.getElementById('video');
     const canvas = document.getElementById('game');
     const ctx = canvas.getContext('2d');
@@ -143,7 +143,9 @@ const badImg = new Image(); badImg.src = './kopi-gosong.png';
     const ovSub = document.getElementById('ovSub');
     const sensorStatusEl = document.getElementById('sensorStatus');
     const startBtn = document.getElementById('startBtn');
-let handLandmarker = null;
+let faceLandmarker = null;
+    const bglogo = Image();
+    bglogo.src = './sualoka.png';
     let cameraReady = false;
     let lastVideoTime = -1;
     let cupX = canvas.width / 2;
@@ -171,19 +173,19 @@ let handLandmarker = null;
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
     }
-    async function initHandSensor() {
-      if (handLandmarker) return;
+    async function initFaceSensor() {
+      if (faceLandmarker) return;
       sensorStatusEl.textContent = 'Sensor Tangan: Memuat AI MediaPipe...';
-      const { HandLandmarker, FilesetResolver } = await import(CDN_BASE + '/vision_bundle.mjs');
+      const { FaceLandmarker, FilesetResolver } = await import(CDN_BASE + '/vision_bundle.mjs');
       const vision = await FilesetResolver.forVisionTasks(CDN_BASE + '/wasm');
-      handLandmarker = await HandLandmarker.createFromOptions(vision, {
+      faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
         baseOptions: {
           modelAssetPath: MODEL_HOST + MODEL_PATH,
           delegate: 'GPU'
         },
         runningMode: 'VIDEO',
-        numHands: 1,
-        minHandDetectionConfidence: 0.6,
+        numFaces: 1,
+        minFaceDetectionConfidence: 0.6,
         minTrackingConfidence: 0.6
       });
     }
@@ -307,22 +309,22 @@ function renderLeaderboard() {
       renderLeaderboard();
     }
 
-    function detectHand(now) {
-      if (!handLandmarker || video.currentTime === lastVideoTime) return;
+    function detectFace(now) {
+      if (!faceLandmarker || video.currentTime === lastVideoTime) return;
       lastVideoTime = video.currentTime;
 
-      const results = handLandmarker.detectForVideo(video, now);
+      const results = faceLandmarker.detectForVideo(video, now);
       if (results.landmarks && results.landmarks.length > 0) {
         const palm = results.landmarks[0][9];
         const mirroredX = (1 - palm.x) * canvas.width;
         const posY = palm.y * canvas.height;
         targetX = mirroredX;
-        handPoint = { x: mirroredX, y: posY };
-        sensorStatusEl.textContent = 'Sensor Tangan: TERDETEKSI ✓';
+        facePoint = { x: mirroredX, y: posY };
+        sensorStatusEl.textContent = 'Sensor Wajah: TERDETEKSI ✓';
         sensorStatusEl.style.borderColor = '#4ade80';
       } else {
-        handPoint = null;
-        sensorStatusEl.textContent = 'Sensor Tangan: Angkat telapak tangan ke kamera';
+        facePoint = null;
+        sensorStatusEl.textContent = 'Sensor Wajah: Arahkan wajah ke kamera';
         sensorStatusEl.style.borderColor = '#6b5847';
       }
     }
@@ -337,19 +339,22 @@ function renderLeaderboard() {
       });
     }
 
-    function drawCup(x, y, w) {
-  if (cupImg.complete && cupImg.naturalWidth > 0) {
-    ctx.drawImage(cupImg, x - w / 2, y - 30, w, 90);
-    return;
-  }
+   function drawCup(x, y, w) {
   ctx.save();
+  // Badan cangkir lebih besar & tinggi
   ctx.fillStyle = '#f8f1ea';
   ctx.beginPath();
-  ctx.roundRect(x - w / 2, y, w, 46, [6, 6, 26, 26]);
+  ctx.roundRect(x - w / 2, y, w, 78, [10, 10, 42, 42]);
   ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#d49a4a';
+  ctx.stroke();
+
+  // Lis emas cangkir
+  ctx.fillStyle = '#d49a4a';
+  ctx.fillRect(x - w / 2 + 18, y + 16, w - 36, 16);
   ctx.restore();
 }
-
 function drawCoffeeBean(x, y, r, bad) {
   const img = bad ? badImg : goodImg;
   if (img.complete && img.naturalWidth > 0) {
@@ -364,67 +369,61 @@ function drawCoffeeBean(x, y, r, bad) {
   ctx.fill();
   ctx.restore();
 }
+function loop(now) {
+  if (video.readyState >= 2) {
+    // Background warna kopi hangat + logo Sualoka di tengah (tanpa menampilkan video wajah)
+    ctx.fillStyle = '#1b1410';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    function loop(now) {
-      if (video.readyState >= 2) {
-        ctx.save();
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
-        ctx.restore();
-
-        ctx.fillStyle = 'rgba(15, 12, 10, 0.34)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        detectHand(now);
-
-        if (handPoint) {
-          ctx.beginPath();
-          ctx.arc(handPoint.x, handPoint.y, 18, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(244, 193, 122, 0.85)';
-          ctx.fill();
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = '#ffffff';
-          ctx.stroke();
-        }
-
-        if (running) {
-          cupX += (targetX - cupX) * 0.28;
-
-          if (now - lastSpawn > 650) {
-            spawnItem();
-            lastSpawn = now;
-          }
-
-          const cupY = canvas.height - 120;
-          const cupW = 240;
-
-          for (let i = items.length - 1; i >= 0; i--) {
-            const it = items[i];
-            it.y += it.speed;
-            drawCoffeeBean(it.x, it.y, it.r, it.bad);
-
-            const hitY = it.y + it.r >= cupY && it.y - it.r <= cupY + 46;
-            const hitX = Math.abs(it.x - cupX) <= cupW / 2 + it.r * 0.4;
-            if (hitY && hitX) {
-              if (it.bad) {
-                score = Math.max(0, score - 5);
-                playBeep(180, 'sawtooth', 0.15);
-              } else {
-                score += 10;
-                playBeep(660, 'sine', 0.1);
-              }
-              scoreEl.textContent = score;
-              items.splice(i, 1);
-              continue;
-            }
-            if (it.y > canvas.height + 60) items.splice(i, 1);
-          }
-
-          drawCup(cupX, cupY, cupW);
-        }
-      }
-      requestAnimationFrame(loop);
+    if (bgLogo.complete && bgLogo.naturalWidth > 0) {
+      const logoW = 540;
+      const logoH = (bgLogo.naturalHeight / bgLogo.naturalWidth) * logoW;
+      ctx.save();
+      ctx.globalAlpha = 0.28; // Transparansi watermark agar biji kopi tetap jelas
+      ctx.drawImage(bgLogo, (canvas.width - logoW) / 2, (canvas.height - logoH) / 2, logoW, logoH);
+      ctx.restore();
     }
+
+    detectFace(now);
+
+    if (running) {
+      cupX += (targetX - cupX) * 0.3;
+
+      if (now - lastSpawn > 650) {
+        spawnItem();
+        lastSpawn = now;
+      }
+
+      const cupY = canvas.height - 150;
+      const cupW = 380; // Ukuran cangkir diperbesar (sebelumnya 240)
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.speed;
+        drawCoffeeBean(it.x, it.y, it.r, it.bad);
+
+        const hitY = it.y + it.r >= cupY && it.y - it.r <= cupY + 78;
+        const hitX = Math.abs(it.x - cupX) <= cupW / 2 + it.r * 0.4;
+        if (hitY && hitX) {
+          if (it.bad) {
+            score = Math.max(0, score - 5);
+            playBeep(180, 'sawtooth', 0.15);
+          } else {
+            score += 10;
+            playBeep(660, 'sine', 0.1);
+          }
+          scoreEl.textContent = score;
+          items.splice(i, 1);
+          continue;
+        }
+        if (it.y > canvas.height + 60) items.splice(i, 1);
+      }
+
+      drawCup(cupX, cupY, cupW);
+    }
+  }
+  requestAnimationFrame(loop);
+}
 startBtn.addEventListener('click', startGame);
 document.getElementById('restartBtn').addEventListener('click', openOverlayForNextPlayer);
 
