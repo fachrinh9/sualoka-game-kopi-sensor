@@ -130,17 +130,18 @@
   <video id="video" playsinline muted style="display:none;"></video>
 
   <script type="module">
-    const CDN_BASE = 'https://' + 'cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-    const MODEL_URL = 'https://' + 'https://googleapis.com';
+    const CDN_BASE = 'https://' + 'cdn.jsdelivr.net' + '/npm/@mediapipe/tasks-vision@0.10.14';
+    const MODEL_HOST = 'https://' + 'https://googleapis.com';
+    const MODEL_PATH = '/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 
     const { HandLandmarker, FilesetResolver } = await import(CDN_BASE + '/vision_bundle.mjs');
-   async function initHandSensor() {
+  async function initHandSensor() {
       if (handLandmarker) return;
       sensorStatusEl.textContent = 'Sensor Tangan: Memuat AI MediaPipe...';
       const vision = await FilesetResolver.forVisionTasks(CDN_BASE + '/wasm');
       handLandmarker = await HandLandmarker.createFromOptions(vision, {
         baseOptions: {
-          modelAssetPath: MODEL_URL,
+          modelAssetPath: MODEL_HOST + MODEL_PATH,
           delegate: 'GPU'
         },
         runningMode: 'VIDEO',
