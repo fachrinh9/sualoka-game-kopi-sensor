@@ -141,6 +141,33 @@
     const sensorStatusEl = document.getElementById('sensorStatus');
     const startBtn = document.getElementById('startBtn');
 let handLandmarker = null;
+    let cameraReady = false;
+    let lastVideoTime = -1;
+    let cupX = canvas.width / 2;
+    let targetX = cupX;
+    let handPoint = null;
+    let items = [];
+    let score = 0;
+    let timeLeft = 45;
+    let running = false;
+    let lastSpawn = 0;
+    let timerId = null;
+    let currentPlayer = 'Tamu';
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq, type = 'sine', duration = 0.12) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
     async function initHandSensor() {
       if (handLandmarker) return;
       sensorStatusEl.textContent = 'Sensor Tangan: Memuat AI MediaPipe...';
