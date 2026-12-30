@@ -304,15 +304,6 @@ function renderLeaderboard() {
       renderLeaderboard();
     }
 
-    function openOverlayForNextPlayer() {
-      running = false;
-      clearInterval(timerId);
-      ovTitle.textContent = 'SIAP MAIN LAGI?';
-      ovSub.textContent = 'Ketik nama pemain berikutnya lalu tekan Mulai Main.';
-      overlay.style.display = 'flex';
-      renderLeaderboard();
-    }
-
     function detectHand(now) {
       if (!handLandmarker || video.currentTime === lastVideoTime) return;
       lastVideoTime = video.currentTime;
