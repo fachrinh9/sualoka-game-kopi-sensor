@@ -243,52 +243,8 @@ bgLogo.src = './sualoka.png';
         startBtn.textContent = 'MULAI MAIN';
         alert('Kamera/Sensor gagal dimulai: ' + err.message);
       }
-
-if (running) {
-cupX += (targetX - cupX) * 0.28;
-
-if (now - lastSpawn > 650) {
-spawnItem();
-lastSpawn = now;
-}
-
-const cupY = canvas.height - 120;
-const cupW = 240;
-
-for (let i = items.length - 1; i >= 0; i--) {
-const it = items[i];
-it.y += it.speed;
-drawCoffeeBean(it.x, it.y, it.r, it.bad);
-
-const hitY = it.y + it.r >= cupY && it.y - it.r <= cupY + 46;
-const hitX = Math.abs(it.x - cupX) <= cupW / 2 + it.r * 0.4;
-if (hitY && hitX) {
-if (it.bad) {
-score = Math.max(0, score - 5);
-playBeep(180, 'sawtooth', 0.15);
-} else {
-score += 10;
-playBeep(660, 'sine', 0.1);
-}
-scoreEl.textContent = score;
-items.splice(i, 1);
-continue;
-}
-if (it.y > canvas.height + 60) items.splice(i, 1);
-}
-
-drawCup(cupX, cupY, cupW);
-}
-requestAnimationFrame(loop);
-}
-    const STORAGE_KEY = 'standalone_coffee_catcher_face_top5';
-    const highScoresEl = document.getElementById('highScores');
-function renderLeaderboard() {
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      highScoresEl.innerHTML = list.length
-        ? list.map(item => `<li><strong>${item.nama}</strong> — ${item.skor} poin</li>`).join('')
-        : '<li>Belum ada skor tercatat</li>';
     }
+
     function saveLocalScore(nama, skor) {
       const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       list.push({ nama, skor });
