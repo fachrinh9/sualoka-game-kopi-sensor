@@ -193,7 +193,7 @@ let faceLandmarker = null;
     async function ensureCameraAndSensor() {
       startBtn.disabled = true;
       startBtn.textContent = 'MENYIAPKAN AI...';
-      await initHandSensor();
+      await initFaceSensor();
 
       if (!cameraReady) {
         const stream = await navigator.mediaDevices.getUserMedia({
