@@ -249,7 +249,12 @@ drawCup(cupX, cupY, cupW);
 }
 requestAnimationFrame(loop);
 }
-
+function renderLeaderboard() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      highScoresEl.innerHTML = list.length
+        ? list.map(item => `<li><strong>${item.nama}</strong> — ${item.skor} poin</li>`).join('')
+        : '<li>Belum ada skor tercatat</li>';
+    }
 startBtn.addEventListener('click', startGame);
 document.getElementById('restartBtn').addEventListener('click', openOverlayForNextPlayer);
 
