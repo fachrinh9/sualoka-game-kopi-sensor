@@ -95,7 +95,7 @@
         <div>|</div>
         <div>SKOR: <span id="score">0</span></div>
         <div>|</div>
-        <div>WAKTU: <span id="time">45</span>s</div>
+        <div>WAKTU: <span id="time">30</span>s</div>
       </div>
     </div>
 
@@ -148,7 +148,7 @@ let handLandmarker = null;
     let handPoint = null;
     let items = [];
     let score = 0;
-    let timeLeft = 45;
+    let timeLeft = 30;
     let running = false;
     let lastSpawn = 0;
     let timerId = null;
@@ -210,7 +210,7 @@ let handLandmarker = null;
         currentPlayer = playerNameInput.value.trim() || 'Tamu';
         hudNameEl.textContent = currentPlayer.toUpperCase();
         score = 0;
-        timeLeft = 45;
+        timeLeft = 30;
         items = [];
         running = true;
         scoreEl.textContent = score;
