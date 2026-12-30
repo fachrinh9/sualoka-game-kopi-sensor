@@ -115,14 +115,9 @@
         <ol id="highScores"></ol>
       </div>
 
-      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
-        <button id="fsBtnOverlay" class="secondary">LAYAR PENUH (F11)</button>
-        <button id="resetScoreBtn" class="secondary">Reset Skor Lokal</button>
-      </div>
     </div>
 
     <div class="controls">
-      <button id="fsBtn" class="secondary">Fullscreen</button>
       <button id="restartBtn">Ganti Pemain / Ulang</button>
     </div>
   </div>
@@ -257,12 +252,6 @@ requestAnimationFrame(loop);
 
 startBtn.addEventListener('click', startGame);
 document.getElementById('restartBtn').addEventListener('click', openOverlayForNextPlayer);
-document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
-document.getElementById('fsBtnOverlay').addEventListener('click', toggleFullscreen);
-document.getElementById('resetScoreBtn').addEventListener('click', () => {
-localStorage.removeItem(STORAGE_KEY);
-renderLeaderboard();
-});
 
 renderLeaderboard();
 </script>
