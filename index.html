@@ -244,7 +244,15 @@ bgLogo.src = './sualoka.png';
         alert('Kamera/Sensor gagal dimulai: ' + err.message);
       }
     }
+const STORAGE_KEY = 'standalone_coffee_catcher_hand_top5';
+    const highScoresEl = document.getElementById('highScores');
 
+    function renderLeaderboard() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      highScoresEl.innerHTML = list.length
+        ? list.map(item => `<li><strong>${item.nama}</strong> — ${item.skor} poin</li>`).join('')
+        : '<li>Belum ada skor tercatat</li>';
+    }
     function saveLocalScore(nama, skor) {
       const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       list.push({ nama, skor });
