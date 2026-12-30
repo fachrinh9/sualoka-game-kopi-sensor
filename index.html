@@ -267,8 +267,10 @@ const STORAGE_KEY = 'standalone_coffee_catcher_hand_top5';
 
       const results = faceLandmarker.detectForVideo(video, now);
       if (results.facelandmarks && results.facelandmarks.length > 0) {
-        const palm = results.facelandmarks[0][1];
-        const mirroredX = (1 - nose.x) * canvas.width;
+        const nose = results.faceLandmarks[0][1];
+        const rawMirrored = 1 - nose.x;
+        const amplified = Math.min(1, Math.max(0, 0.5 + (rawMirrored - 0.5) * 2.2));
+        const mirroredX = amplified * canvas.width;
         const posY = nose.y * canvas.height;
         targetX = mirroredX;
         facePoint = { x: mirroredX, y: posY };
