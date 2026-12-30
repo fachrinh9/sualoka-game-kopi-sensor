@@ -244,16 +244,6 @@ bgLogo.src = './sualoka.png';
         alert('Kamera/Sensor gagal dimulai: ' + err.message);
       }
 
-function openOverlayForNextPlayer() {
-      running = false;
-      facePoint = null;
-      clearInterval(timerId);
-      ovTitle.textContent = 'SIAP MAIN LAGI?';
-      ovSub.textContent = 'Ketik nama pemain berikutnya lalu tekan Mulai Main.';
-      overlay.style.display = 'flex';
-      renderLeaderboard();
-    }
-
 if (running) {
 cupX += (targetX - cupX) * 0.28;
 
@@ -291,7 +281,7 @@ drawCup(cupX, cupY, cupW);
 }
 requestAnimationFrame(loop);
 }
-    const STORAGE_KEY = 'standalone_coffee_catcher_hand_top5';
+    const STORAGE_KEY = 'standalone_coffee_catcher_face_top5';
     const highScoresEl = document.getElementById('highScores');
 function renderLeaderboard() {
       const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -422,6 +412,15 @@ function loop(now) {
   }
   requestAnimationFrame(loop);
 }
+    function openOverlayForNextPlayer() {
+      running = false;
+      facePoint = null;
+      clearInterval(timerId);
+      ovTitle.textContent = 'SIAP MAIN LAGI?';
+      ovSub.textContent = 'Ketik nama pemain berikutnya lalu tekan Mulai Main.';
+      overlay.style.display = 'flex';
+      renderLeaderboard();
+    }
 startBtn.addEventListener('click', startGame);
 document.getElementById('restartBtn').addEventListener('click', openOverlayForNextPlayer);
 
