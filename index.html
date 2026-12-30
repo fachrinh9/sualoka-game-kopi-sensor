@@ -250,6 +250,7 @@ drawCup(cupX, cupY, cupW);
 requestAnimationFrame(loop);
 }
     const STORAGE_KEY = 'standalone_coffee_catcher_hand_top5';
+    const highScoresEl = document.getElementById('highScores');
 function renderLeaderboard() {
       const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
       highScoresEl.innerHTML = list.length
